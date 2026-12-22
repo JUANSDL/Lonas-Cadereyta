@@ -1,0 +1,11 @@
+node_modules
+dist
+.vite
+*.log
+.DS_Store
+*.tmp.mjs
+.claude
+
+# Originales sin optimizar (la web usa public/trabajos)
+/fotos
+*.tmp.sh

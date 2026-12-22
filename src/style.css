@@ -1,0 +1,107 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/sofia-sans';
+@import '@fontsource-variable/sofia-sans-extra-condensed';
+
+@theme {
+  --font-sans: 'Sofia Sans Variable', system-ui, sans-serif;
+  --font-display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+  --color-lona: #f5b800;
+  --color-lona-claro: #ffc107;
+  --color-rojo: #d32f2f;
+  --color-rojo-hondo: #b02323;
+  --color-carbon: #1f2937;
+  --color-carbon-hondo: #161e29;
+  --color-nube: #f8f9fa;
+  --color-humo: #e3e7eb;
+  --color-gris: #56616f;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+  body { overflow-x: clip; @apply bg-white font-sans text-carbon antialiased; font-size: 1.0625rem; line-height: 1.55; }
+  h1, h2, h3 { @apply font-display font-extrabold; text-wrap: balance; letter-spacing: -0.005em; }
+  h2 { font-size: clamp(2.75rem, 6.2vw, 5rem); line-height: 0.92; }
+  h3 { font-size: clamp(1.9rem, 2.9vw, 2.5rem); line-height: 0.98; }
+  p { text-wrap: pretty; }
+  button, summary, [role='tab'] { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-carbon); outline-offset: 3px; border-radius: 4px; }
+  .on-dark :focus-visible { outline-color: var(--color-lona-claro); }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8; }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-md px-5 py-2.5 text-center text-[1.0625rem] font-bold leading-tight;
+    transition: background-color .18s, color .18s, transform .18s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-rojo { @apply bg-rojo text-white hover:bg-rojo-hondo; }
+  .btn-carbon { @apply bg-carbon text-white hover:bg-carbon-hondo; }
+  .btn-linea { @apply border-2 border-carbon text-carbon hover:bg-carbon hover:text-white; }
+  .btn svg { @apply size-5 shrink-0; }
+
+  /* Dobladillo con ojillos: el borde de una lona. Remata tarjetas y secciones. */
+  .hem {
+    --eye: 0.34rem;
+    height: 1.9rem;
+    background:
+      radial-gradient(circle at 50% 50%, var(--hole, #fff) calc(var(--eye) - 1px), #7c858f var(--eye) calc(var(--eye) + 2px), #c3c9cf calc(var(--eye) + 3px), transparent calc(var(--eye) + 4px)) 0 50% / var(--gap, 4.5rem) 100% repeat-x,
+      var(--color-lona);
+    border-bottom: 1px dashed rgb(31 41 55 / .28);
+  }
+
+  .shot { @apply block h-full w-full object-contain; }
+  .photo { @apply block h-full w-full object-cover; }
+  .work { @apply relative block h-full w-full overflow-hidden rounded-lg bg-humo text-left; }
+  .work img { transition: transform .4s cubic-bezier(.2, .75, .2, 1); }
+  .work:hover img { transform: scale(1.04); }
+  .work span { @apply absolute inset-x-0 bottom-0 px-3 pb-2.5 pt-10 font-semibold leading-tight text-white; background: linear-gradient(transparent, rgb(22 30 41 / .88)); }
+
+  .seg { @apply min-h-12 rounded-md px-4 font-bold leading-tight; transition: background-color .18s, color .18s; }
+}
+
+/* ---------- Portada ---------- */
+.hero { position: relative; background: var(--color-lona); }
+.hero h1 { font-size: clamp(3.6rem, 10.2vw, 9.25rem); line-height: 0.84; font-weight: 900; letter-spacing: -0.012em; }
+.hero-edge { position: absolute; inset: auto 0 0; transform: translateY(99%); width: 100%; height: clamp(2.2rem, 5vw, 4.75rem); }
+.hero-edge path { fill: var(--color-lona); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Una sola secuencia de entrada: la lona baja y luego aparece la estructura. */
+  .hero-cloth { animation: unroll .9s cubic-bezier(.2, .75, .2, 1) both; }
+  .hero-shot { animation: rise .9s .35s cubic-bezier(.2, .75, .2, 1) both; }
+  @keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -6rem 0); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(2.5rem) scale(.97); } }
+  dialog[open] { animation: sheet .32s cubic-bezier(.2, .75, .2, 1); }
+  dialog[open]::backdrop { animation: fade .25s; }
+  @keyframes sheet { from { opacity: 0; transform: translateY(1.5rem); } }
+  @keyframes fade { from { opacity: 0; } }
+}
+
+/* ---------- Visor 3D ---------- */
+#viewer canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+#viewer canvas:active { cursor: grabbing; }
+.tag {
+  position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap;
+  transition: opacity .25s;
+}
+.tag span {
+  position: absolute; bottom: 1.4rem; left: 0; transform: translateX(-50%);
+  background: var(--color-carbon); color: #fff; border-radius: 4px; padding: .2rem .55rem;
+  font-size: .875rem; font-weight: 600; line-height: 1.3;
+}
+.tag::before { content: ''; position: absolute; left: -1px; bottom: 0; top: auto; width: 2px; height: 1.4rem; background: var(--color-carbon); }
+.tag::after { content: ''; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-lona); border: 2px solid var(--color-carbon); }
+
+dialog::backdrop { background: rgb(22 30 41 / .72); }
+body:has(dialog[open]) { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+.tag span { margin-bottom: var(--lift, 0); }
+.tag::before { height: calc(1.4rem + var(--lift, 0px)); }
+.btn:disabled { opacity: .5; pointer-events: none; }
+.hero-edge { pointer-events: none; }
