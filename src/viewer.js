@@ -12,17 +12,17 @@ const STAGES = [
       [0, 'Rolamos el tubo hasta formar el arco'],
       [0.27, 'Fijamos dados y placas de anclaje'],
       [0.42, 'Levantamos los postes'],
-      [0.6, 'Montamos las armaduras curvas'],
+      [0.6, 'Montamos las armaduras curvas, con ganchos y tornillos ya soldados'],
       [0.82, 'Unimos todo con largueros'],
     ],
   },
   {
     name: 'Malla sombra y tensado', seconds: 10,
     steps: [
-      [0, 'Desenrollamos la malla sobre los arcos'],
-      [0.41, 'Pasamos el cable de acero inoxidable por la bastilla y lo enganchamos en las esquinas'],
-      [0.6, 'La tensamos hasta quitar las arrugas'],
-      [0.82, 'Atornillamos la bastilla al arco cada 50 cm'],
+      [0, 'Desenrollamos la malla por encima de los arcos'],
+      [0.42, 'Colocamos la bastilla sobre los tornillos soldados, uno cada 50 cm'],
+      [0.61, 'Enganchamos el cable de acero inoxidable en las cuatro esquinas'],
+      [0.81, 'Tensamos hasta quitar las arrugas'],
     ],
   },
   {

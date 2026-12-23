@@ -11,13 +11,13 @@ export const PRODUCTS = [
     id: 'malla',
     name: 'Malla sombra con estructura rolada',
     short: 'Arcos de acero curvados y malla tensada para cubrir cocheras, patios, canchas y áreas de trabajo.',
-    long: 'El tubo se rola para formar un arco de una sola curva. Los arcos se arman en celosía, se atornillan a postes anclados al piso y encima se tensa la malla con un cable de acero inoxidable que corre dentro de la bastilla.',
+    long: 'El tubo se rola para formar un arco de una sola curva. Los arcos se arman en celosía, se atornillan a postes anclados al piso y ya llevan soldados los ganchos y los tornillos. La malla se coloca por encima, con la bastilla sobre los tornillos, y se tensa con un cable de acero inoxidable.',
     points: ['Arco rolado que reparte la carga', 'Protección UV', 'Tensada con cable de acero inoxidable'],
     specs: [
       ['Estructura', 'Tubo de acero galvanizado, arcos rolados en celosía'],
       ['Cubierta', 'Malla sombra con protección UV'],
-      ['Tensado', 'Cable de acero inoxidable con gancho en cada esquina'],
-      ['Sujeción', 'Tornillos cada 50 cm en la bastilla'],
+      ['Tensado', 'Cable de acero inoxidable en la bastilla, a un gancho en cada esquina'],
+      ['Sujeción', 'Ganchos y tornillos soldados a la estructura, un tornillo cada 50 cm'],
       ['Anclaje', 'Placa base atornillada a dado de concreto'],
       ['Medidas', 'A la medida del espacio'],
     ],
@@ -26,8 +26,8 @@ export const PRODUCTS = [
       ['@malla-terraza', 'Malla sombra tensada junto a una casa, vista desde abajo'],
       ['@malla-restaurante', 'Malla sombra curva sobre el estacionamiento de un restaurante'],
       ['@malla-cuatro-puntas', 'Malla sombra con dos arcos cruzados y cuatro postes'],
-      ['malla-2', 'Detalle: tornillos en la bastilla, cable y gancho en la esquina'],
-      ['malla-3', 'Despiece: dados, postes, arcos, largueros y malla'],
+      ['malla-2', 'Detalle: la bastilla colocada sobre los tornillos soldados, con el cable en el gancho de la esquina'],
+      ['malla-3', 'Despiece: dados, postes, arcos con ganchos y tornillos soldados, largueros y malla'],
     ],
     message: 'Hola, me interesa cotizar una malla sombra con estructura rolada',
     dims: ['Ancho', 'Largo'],
@@ -102,6 +102,9 @@ export const TENTS = [
 ];
 
 export const COOLER = { name: 'Enfriador para exteriores Frikko', price: 1000 };
+
+// El flete no está incluido en los precios de renta; se cotiza según el lugar.
+export const FREIGHT = '+ flete según ubicación';
 
 export const money = (n) => `$${n.toLocaleString('en-US')}`;
 export const wa = (text) => `https://wa.me/${BUSINESS.phone}?text=${encodeURIComponent(text)}`;

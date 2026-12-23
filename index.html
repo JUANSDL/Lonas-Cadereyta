@@ -123,7 +123,7 @@
         <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
           <div class="max-w-2xl">
             <h2 class="text-lona-claro">Rentas para tu evento</h2>
-            <p class="mt-4 max-w-[56ch] text-lg text-white/85">Elige el toldo por tamaño: los cuatro están dibujados a la misma escala para que compares.</p>
+            <p class="mt-4 max-w-[56ch] text-lg text-white/85">Elige el toldo por tamaño: los cuatro están dibujados a la misma escala para que compares. Al precio se le suma el flete, que depende de tu ubicación.</p>
           </div>
           <div role="tablist" aria-label="Tipo de renta" class="flex w-full gap-1 rounded-lg bg-carbon-hondo p-1 sm:w-auto">
             <button role="tab" id="tab-toldos" aria-controls="panel-toldos" aria-selected="true" class="seg flex-1 aria-selected:bg-lona-claro aria-selected:text-carbon">Toldos</button>
@@ -155,14 +155,18 @@
                 <span class="mb-2 block font-semibold">Fecha del evento (opcional)</span>
                 <input type="date" name="date" class="min-h-12 w-full rounded-md border-2 border-white/35 bg-transparent px-4 font-semibold [color-scheme:dark]" />
               </label>
+              <label class="block">
+                <span class="mb-2 block font-semibold">Lugar del evento, para el flete (opcional)</span>
+                <input type="text" name="place" maxlength="80" autocomplete="off" placeholder="Colonia y municipio" class="min-h-12 w-full rounded-md border-2 border-white/35 bg-transparent px-4 font-semibold placeholder:font-normal placeholder:text-white/70" />
+              </label>
             </div>
           </div>
           <div class="flex flex-wrap items-end justify-between gap-5 lg:flex-col lg:items-end">
-            <p class="lg:text-right"><span class="block text-white/85">Total de renta</span><output id="builder-total" class="font-display text-6xl font-extrabold leading-none text-lona-claro"></output><span class="ml-2 font-semibold">MXN</span></p>
+            <p class="lg:text-right"><span class="block text-white/85">Total de renta</span><output id="builder-total" class="font-display text-6xl font-extrabold leading-none text-lona-claro"></output><span class="ml-2 font-semibold">MXN</span><span class="mt-1.5 block font-semibold">+ flete según ubicación</span></p>
             <a id="builder-send" class="btn btn-rojo min-h-14 px-7 text-lg" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa" /></svg>Rentar ahora</a>
           </div>
         </form>
-        <p class="mt-5 text-white/80">Confirma por WhatsApp la disponibilidad, la duración de la renta y la entrega.</p>
+        <p class="mt-5 text-white/80">Confirma por WhatsApp la disponibilidad, la duración de la renta y el costo del flete a tu ubicación.</p>
       </div>
     </section>
 

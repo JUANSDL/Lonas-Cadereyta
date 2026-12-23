@@ -1,4 +1,4 @@
-import { BUSINESS, PRODUCTS, WORKS, TENTS, COOLER, money, wa } from './data.js';
+import { BUSINESS, PRODUCTS, WORKS, TENTS, COOLER, FREIGHT, money, wa } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -137,14 +137,15 @@ lightbox.addEventListener('keydown', (e) => {
 });
 
 /* ---------- Rentas ---------- */
-const tentMsg = (t) => `Hola, me interesa rentar un toldo de ${t.w}x${t.l} m en ${money(t.price)} MXN. ¿Tienen disponibilidad?`;
+const tentMsg = (t) => `Hola, me interesa rentar un toldo de ${t.w}x${t.l} m en ${money(t.price)} MXN más flete. ¿Tienen disponibilidad y cuánto sería el flete a mi ubicación?`;
 $('#tents').innerHTML = TENTS.map((t) => `
   <article class="flex flex-col overflow-hidden rounded-xl bg-white text-carbon">
     <img class="aspect-[1000/760] w-full bg-[#c3cdd6] object-contain" src="${img(`toldo-${t.id}`)}" width="1000" height="760" loading="lazy" alt="Toldo blanco de ${t.w} por ${t.l} metros con techo en punta, mesas y sillas" />
     <div class="flex flex-1 flex-col border-t-[6px] border-lona p-5">
       <h3>Toldo ${t.w} x ${t.l} m</h3>
       <p class="text-gris">Cubre ${t.w * t.l} m²</p>
-      <p class="mb-5 mt-2 font-display text-6xl font-extrabold leading-none text-rojo">${money(t.price)}<span class="ml-1.5 font-sans text-base font-bold text-carbon">MXN</span></p>
+      <p class="mt-2 font-display text-6xl font-extrabold leading-none text-rojo">${money(t.price)}<span class="ml-1.5 font-sans text-base font-bold text-carbon">MXN</span></p>
+      <p class="mb-5 mt-1.5 font-semibold">${FREIGHT}</p>
       <a class="btn btn-rojo mt-auto" ${ext} href="${wa(tentMsg(t))}" aria-label="Rentar toldo de ${t.w} por ${t.l} metros por WhatsApp">${icon('wa')}Rentar ahora</a>
     </div>
   </article>`).join('');
@@ -158,8 +159,9 @@ $('#panel-clima').innerHTML = `
     <div class="flex flex-col justify-center border-lona p-6 max-md:border-t-[6px] sm:p-10 md:border-l-[6px]">
       <h3 class="lg:text-5xl">Aires acondicionados y enfriadores Frikko</h3>
       <p class="mt-3 max-w-[46ch] text-gris">Para refrescar eventos y espacios al aire libre. Se puede rentar solo o junto con tu toldo.</p>
-      <p class="mb-6 mt-5 font-display text-7xl font-extrabold leading-none text-rojo">${money(COOLER.price)}<span class="ml-1.5 font-sans text-base font-bold text-carbon">MXN</span></p>
-      <a class="btn btn-rojo self-start" ${ext} href="${wa(`Hola, me interesa rentar un enfriador para exteriores marca Frikko en ${money(COOLER.price)} MXN. ¿Tienen disponibilidad?`)}">${icon('wa')}Rentar ahora</a>
+      <p class="mt-5 font-display text-7xl font-extrabold leading-none text-rojo">${money(COOLER.price)}<span class="ml-1.5 font-sans text-base font-bold text-carbon">MXN</span></p>
+      <p class="mb-6 mt-1.5 font-semibold">${FREIGHT}</p>
+      <a class="btn btn-rojo self-start" ${ext} href="${wa(`Hola, me interesa rentar un enfriador para exteriores marca Frikko en ${money(COOLER.price)} MXN más flete. ¿Tienen disponibilidad y cuánto sería el flete a mi ubicación?`)}">${icon('wa')}Rentar ahora</a>
     </div>
   </article>`;
 
@@ -190,14 +192,14 @@ $('#builder-tents').innerHTML = [...TENTS.map((t) => [t.id, `${t.w} x ${t.l} m`]
 }
 function updateBuilder() {
   const t = TENTS.find((x) => x.id === builder.elements.tent.value);
-  const cooler = builder.elements.cooler.checked, date = builder.elements.date.value;
+  const cooler = builder.elements.cooler.checked, date = builder.elements.date.value, place = builder.elements.place.value.trim();
   const items = [t && `un toldo de ${t.w}x${t.l} m (${money(t.price)})`, cooler && `un enfriador Frikko (${money(COOLER.price)})`].filter(Boolean);
   const total = (t?.price ?? 0) + (cooler ? COOLER.price : 0);
   $('#builder-total').textContent = money(total);
   const when = date ? ` para el ${new Date(`${date}T12:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })}` : '';
   const send = $('#builder-send');
   if (items.length) {
-    send.href = wa(`Hola, me interesa rentar ${items.join(' y ')}${when}. Total: ${money(total)} MXN. ¿Tienen disponibilidad?`);
+    send.href = wa(`Hola, me interesa rentar ${items.join(' y ')}${when}${place ? `, en ${place}` : ''}. Total: ${money(total)} MXN más flete. ¿Tienen disponibilidad y cuánto sería el flete${place ? '' : ' a mi ubicación'}?`);
     send.removeAttribute('aria-disabled');
     send.classList.remove('pointer-events-none', 'opacity-45');
   } else {

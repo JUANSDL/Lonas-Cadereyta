@@ -108,17 +108,18 @@ export function createShade({ meshColor = '#F5B800', curtainColor = '#D32F2F', c
   /* --- Malla: se desenrolla (roll) y se tensa (taut) --- */
   const skin = new THREE.Group();
   root.add(skin);
-  const st = { roll: 1, taut: 1, cable: 1 };
+  const st = { roll: 1, taut: 1, cable: 1, lift: 0 }; // lift: bastilla todavía por encima de los tornillos
   const UM = 0.968, ZM = L / 2 + 0.012;
   // Entre arco y arco la orilla libre se curva hacia adentro por la tensión del cable.
   const waist = (z) => 1 - 0.06 * Math.abs(Math.sin(((z + L / 2) / (L / 3)) * Math.PI)) ** 0.9;
+  const edge = (k) => Math.abs(2 * k - 1) ** 14; // 1 en las bastillas de los extremos, 0 en medio
   const surf = (off) => (u, s, t) => {
     const k = Math.min(s, st.roll);
     const z = -ZM + k * 2 * ZM;
     const corner = 1 - Math.abs(u / UM) ** 8 * Math.abs(2 * k - 1) ** 8; // las esquinas no se mueven
-    const wrinkle = (1 - st.taut) * corner * (0.05 + 0.045 * Math.sin(z * 4.1 + u * 3) + 0.035 * Math.sin(u * 13 - z * 1.7));
+    const wrinkle = (1 - st.taut) * corner * (1 - edge(k)) * (0.05 + 0.045 * Math.sin(z * 4.1 + u * 3) + 0.035 * Math.sin(u * 13 - z * 1.7));
     const th = u * top.half * (1 + (waist(z) - 1) * st.taut * Math.abs(u) ** 3);
-    const r = top.R + SKIN + off + wrinkle;
+    const r = top.R + SKIN + off + wrinkle + st.lift * 0.14 * edge(k);
     t.set(Math.sin(th) * r, top.cy + Math.cos(th) * r, z);
   };
   const arcLen = top.half * 2 * top.R;
@@ -142,7 +143,7 @@ export function createShade({ meshColor = '#F5B800', curtainColor = '#D32F2F', c
   const roll = new Patch(lines(-UM, UM, 40), lines(0, 1, 14), (u, s, t) => {
     const r = 0.03 + 0.13 * Math.sqrt(1 - st.roll);
     const a = s * Math.PI * 2, th = u * top.half;
-    const rr = top.R + SKIN + r + Math.sin(a) * r;
+    const rr = top.R + SKIN + r + Math.sin(a) * r + st.lift * 0.14 * edge(st.roll);
     t.set(Math.sin(th) * rr, top.cy + Math.cos(th) * rr, -ZM + st.roll * 2 * ZM + Math.cos(a) * r);
   }, mat.tarp(new THREE.Color(meshColor).multiplyScalar(0.9)));
   skin.add(roll);
@@ -166,41 +167,36 @@ export function createShade({ meshColor = '#F5B800', curtainColor = '#D32F2F', c
   }
   skin.add(...cables);
 
-  // Gancho en cada esquina, con el lazo del cable
-  const hooks = new THREE.Group();
-  skin.add(hooks);
+  // Ganchos y tornillos van soldados a los arcos de los extremos: son parte de la estructura
+  // y se montan con ella. La malla solo se coloca encima, con la bastilla sobre los tornillos.
+  const loops = new THREE.Group(); // lazo del cable en cada gancho
+  skin.add(loops);
   {
-    const b = new Bag(), corner = V(0, 0, 0);
-    for (const sx of [-1, 1]) for (const sz of [0, 1]) {
-      at(sx * UM, sz, corner);
-      const z = corner.z, base = on(top, sx * 1.015, T, z), out = on(top, sx * 1.015, T + 0.1, z).sub(base).normalize();
-      const tan = V(sx * out.y, -Math.abs(out.x), 0);
-      const p = (o, a) => base.clone().addScaledVector(out, o).addScaledVector(tan, a);
-      b.add(tube([p(-0.02, 0), p(0.05, 0), p(0.085, 0.012), p(0.1, 0.042), p(0.085, 0.072), p(0.055, 0.08)], 0.0085, { seg: 40, radial: 10 }));
-      b.add(new THREE.CylinderGeometry(0.02, 0.02, 0.014, 6), p(0.008, 0), [0, 0, -Math.atan2(out.x, out.y)]);
-      const eye = p(0.082, 0.035), side = V(0, 0, 0.018);
-      b.add(tube([corner.clone().add(side), eye.clone().add(side), eye.clone().addScaledVector(tan, 0.02), eye.clone().sub(side), corner.clone().sub(side)], 0.006, { seg: 40, radial: 8 }));
+    const eyes = new Bag(), corner = V(0, 0, 0), p = V(0, 0, 0);
+    const n = Math.round((UM * arcLen) / 0.5);
+    for (const s of [0, 1]) {
+      const b = new Bag(), z0 = s ? L / 2 : -L / 2;
+      for (const sx of [-1, 1]) {
+        at(sx * UM, s, corner);
+        const z = corner.z, base = on(top, sx * 1.015, T, z), out = on(top, sx * 1.015, T + 0.1, z).sub(base).normalize();
+        const tan = V(sx * out.y, -Math.abs(out.x), 0);
+        const q = (o, a, dz = 0) => base.clone().addScaledVector(out, o).addScaledVector(tan, a).add(V(0, 0, dz));
+        b.add(tube([q(-0.02, 0, -z0), q(0.05, 0, -z0), q(0.085, 0.012, -z0), q(0.1, 0.042, -z0), q(0.085, 0.072, -z0), q(0.055, 0.08, -z0)], 0.0085, { seg: 40, radial: 10 }));
+        b.add(new THREE.CylinderGeometry(0.011, 0.021, 0.016, 16), q(0.004, 0, -z0), [0, 0, -Math.atan2(out.x, out.y)]);
+        const eye = q(0.082, 0.035), side = V(0, 0, 0.018);
+        eyes.add(tube([corner.clone().add(side), eye.clone().add(side), eye.clone().addScaledVector(tan, 0.02), eye.clone().sub(side), corner.clone().sub(side)], 0.006, { seg: 40, radial: 8 }));
+      }
+      // Tornillos cada 50 cm, con su cordón de soldadura al pie
+      for (let i = 1; i < n; i++) {
+        const u = -UM + (2 * UM * i) / n, th = u * top.half, rot = [0, 0, -th];
+        at(u, s ? 1 - e * 0.18 : e * 0.18, p);
+        const up = (o) => on(top, u, T + o, p.z - z0);
+        b.add(new THREE.CylinderGeometry(0.009, 0.009, 0.09, 12), up(0.043), rot);
+        b.add(new THREE.CylinderGeometry(0.01, 0.019, 0.012, 16), up(0.003), rot);
+      }
+      trusses[s ? 3 : 0].add(b.mesh(inox));
     }
-    hooks.add(b.mesh(inox));
-  }
-
-  // Tornillos cada 50 cm: sujetan la bastilla al arco de cada extremo
-  const screws = new THREE.Group();
-  skin.add(screws);
-  let perScrew = 0;
-  {
-    const b = new Bag(), n = Math.round((UM * arcLen) / 0.5), p = V(0, 0, 0);
-    for (let i = 1; i < n; i++) for (const s of [0, 1]) {
-      const u = -UM + (2 * UM * i) / n;
-      at(u, s ? 1 - e * 0.18 : e * 0.18, p);
-      const th = u * top.half, dir = V(Math.sin(th), Math.cos(th), 0), rot = [0, 0, -th];
-      b.add(new THREE.CylinderGeometry(0.008, 0.008, 0.11, 10), p.clone().addScaledVector(dir, 0.03), rot);
-      b.add(new THREE.CylinderGeometry(0.026, 0.026, 0.005, 18), p.clone().addScaledVector(dir, 0.004), rot);
-      b.add(new THREE.CylinderGeometry(0.0165, 0.0165, 0.015, 6), p.clone().addScaledVector(dir, 0.014), rot);
-    }
-    screws.add(b.mesh(inox));
-    perScrew = screws.children[0].geometry.attributes.position.count / (2 * (n - 1));
-    screws.userData.count = 2 * (n - 1);
+    loops.add(eyes.mesh(inox));
   }
 
   /* --- Cortinas laterales con ventana --- */
@@ -301,21 +297,18 @@ export function createShade({ meshColor = '#F5B800', curtainColor = '#D32F2F', c
     // Malla
     skin.visible = m > 0;
     skin.position.y = e * 3.15;
-    const roll2 = span(m, 0, 0.4), cable = span(m, 0.42, 0.58), taut = span(m, 0.6, 0.8);
-    const key = `${roll2.toFixed(4)}|${taut.toFixed(4)}|${cable.toFixed(4)}`;
+    const roll2 = span(m, 0, 0.4), seat = span(m, 0.43, 0.58), cable = span(m, 0.62, 0.78), taut = span(m, 0.82, 1);
+    const key = `${roll2.toFixed(4)}|${taut.toFixed(4)}|${cable.toFixed(4)}|${seat.toFixed(4)}`;
     if (skin.visible && key !== last) {
       last = key;
-      st.roll = roll2; st.taut = taut; st.cable = cable;
+      st.roll = roll2; st.taut = taut; st.cable = cable; st.lift = 1 - seat;
       patches.forEach((p) => p.refresh());
       cables.forEach((p) => p.refresh());
       if (roll2 < 1) roll.refresh();
     }
     roll.visible = roll2 < 0.995;
     cables.forEach((p) => { p.visible = cable > 0; });
-    hooks.visible = m > 0.57;
-    const placed = Math.floor(screws.userData.count * span(m, 0.82, 1) + 0.001);
-    screws.visible = placed > 0;
-    screws.children[0].geometry.setDrawRange(0, placed * perScrew);
+    loops.visible = cable > 0.98;
     // Cortina
     curtain.visible = c > 0;
     curtain.position.x = W / 2 + 0.27 + e * 1.5;
@@ -341,8 +334,8 @@ export function createShade({ meshColor = '#F5B800', curtainColor = '#D32F2F', c
     { text: 'Armadura rolada', stage: 1, at: (e) => on(low, -0.35, 0, L / 2).add(V(0, e * 1.25, 0)) },
     { text: 'Largueros', stage: 1, at: (e) => on(top, 0.33, 0, L / 2 + 0.1).add(V(0.1, e * 2.15, 0)) },
     { text: 'Malla sombra', stage: 2, at: (e) => on(top, -0.35, SKIN, 0).add(V(0, e * 3.15, 0)) },
-    { text: 'Cable de acero inoxidable y gancho', stage: 2, at: (e) => on(top, 1, SKIN, L / 2).add(V(0, e * 3.15, 0)) },
-    { text: 'Tornillos cada 50 cm', stage: 2, at: (e) => on(top, 0.3, SKIN + 0.05, L / 2).add(V(0, e * 3.15, 0)) },
+    { text: 'Cable de acero inoxidable', stage: 2, at: (e) => on(top, 1, SKIN, L / 2).add(V(0, e * 3.15, 0)) },
+    { text: 'Ganchos y tornillos soldados', stage: 1, at: (e) => on(top, 0.3, T + 0.08, L / 2).add(V(0, e * 1.25, 0)) },
     { text: 'Lona de la cortina', stage: 3, at: (e) => V(W / 2 + 0.27 + e * 1.5, 0.45, L / 2 - 0.9) },
     { text: 'Ventana de PVC cristal', stage: 3, at: (e) => V(W / 2 + 0.27 + e * 1.5, 1.6, 0) },
   ];
